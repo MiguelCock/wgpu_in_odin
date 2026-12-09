@@ -8,7 +8,7 @@ queue_info :: proc (queue: wgpu.Queue) {
 	info.mode = .AllowProcessEvents
 	info.nextInChain = nil
 	info.userdata1 = nil
-	info.callback = proc "c" (status: wgpu.QueueWorkDoneStatus, userdata1: rawptr, userdata2: rawptr) {
+	info.callback = proc "c" (status: wgpu.QueueWorkDoneStatus, message: string, userdata1: rawptr, userdata2: rawptr) {
 		context = state.ctx
 
 		fmt.println("Queued work finished with status: ", status)

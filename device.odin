@@ -27,7 +27,7 @@ request_device :: proc(adapter: wgpu.Adapter) -> wgpu.Device {
 	}
 	
 	UserData :: struct {
-		devise: wgpu.Device,
+		device: wgpu.Device,
 		requestEnded: bool,
 	}
 	
@@ -37,9 +37,9 @@ request_device :: proc(adapter: wgpu.Adapter) -> wgpu.Device {
 		data := cast(^UserData)userdata1
 		
 		if status == .Success {
-			data.devise = adapter
+			data.device = adapter
 		} else {
-			data.devise = nil
+			data.device = nil
 		}
 		
 		data.requestEnded = true
@@ -54,7 +54,11 @@ request_device :: proc(adapter: wgpu.Adapter) -> wgpu.Device {
 	
 	wgpu.AdapterRequestDevice(adapter, &descriptor, info)
 
-	return data.devise
+	if data.device == nil {
+		panic("request device failure")
+	}
+	
+	return data.device
 }
 
 print_device_info :: proc(device: wgpu.Device) {

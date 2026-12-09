@@ -5,10 +5,6 @@ import "vendor:wgpu"
 
 code :: #load("wgsl/first.wgsl")
 
-pipeline_data :: struct {
-	
-}
-
 InitializePipeline :: proc(device: wgpu.Device, surface_format: wgpu.TextureFormat) -> wgpu.RenderPipeline {
 	shader_mod_descriptor : wgpu.ShaderModuleDescriptor
 	shader_mod_descriptor.label = "shader descriptor"

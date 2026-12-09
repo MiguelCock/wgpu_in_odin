@@ -3,7 +3,11 @@ package engine
 import "vendor:wgpu"
 import "core:fmt"
 
-request_adapter :: proc(instance: wgpu.Instance, options: ^wgpu.RequestAdapterOptions) -> wgpu.Adapter {
+request_adapter :: proc(instance: wgpu.Instance, surface: wgpu.Surface) -> wgpu.Adapter {
+	options: wgpu.RequestAdapterOptions
+	options.nextInChain = nil
+	options.compatibleSurface = surface
+	
 	UserData :: struct {
 		adapter: wgpu.Adapter,
 		requestEnded: bool,
@@ -29,7 +33,11 @@ request_adapter :: proc(instance: wgpu.Instance, options: ^wgpu.RequestAdapterOp
 		userdata1 = &data,
 	}
 	
-	wgpu.InstanceRequestAdapter(instance, options, info)
+	wgpu.InstanceRequestAdapter(instance, &options, info)
+
+	if data.adapter == nil {
+		panic("request adapter failure")
+	}
 	
 	return data.adapter
 }
@@ -59,45 +67,6 @@ print_adapter_info :: proc(adapter: wgpu.Adapter) {
 	for i : uint = 0; i < features.featureCount; i += 1 {
 		fmt.println("  feature ", i, ": ", features.features[i])
 	}
-	/*
-		feature  0 :  DepthClipControl
-		feature  1 :  Depth32FloatStencil8
-		feature  2 :  TextureCompressionBC
-		feature  3 :  TimestampQuery
-		feature  4 :  IndirectFirstInstance
-		feature  5 :  ShaderF16
-		feature  6 :  RG11B10UfloatRenderable
-		feature  7 :  BGRA8UnormStorage
-		feature  8 :  Float32Filterable
-		feature  9 :  DualSourceBlending
-		feature  10 :  PushConstants
-		feature  11 :  TextureAdapterSpecificFormatFeatures
-		feature  12 :  MultiDrawIndirectCount
-		feature  13 :  VertexWritableStorage
-		feature  14 :  TextureBindingArray
-		feature  15 :  SampledTextureAndStorageBufferArrayNonUniformIndexing
-		feature  16 :  PipelineStatisticsQuery
-		feature  17 :  StorageResourceBindingArray
-		feature  18 :  PartiallyBoundBindingArray
-		feature  19 :  TextureFormat16bitNorm
-		feature  20 :  TimestampQueryInsidePasses
-		feature  21 :  TimestampQueryInsideEncoders
-		feature  22 :  MappablePrimaryBuffers
-		feature  23 :  BufferBindingArray
-		feature  24 :  PolygonModeLine
-		feature  25 :  PolygonModePoint
-		feature  26 :  ConservativeRasterization
-		feature  27 :  TextureFormatNv12
-		feature  28 :  ShaderF64
-		feature  29 :  ShaderInt64
-		feature  30 :  ShaderI16
-		feature  31 :  ShaderPrimitiveIndex
-		feature  32 :  ShaderEarlyDepthTest
-		feature  33 :  Subgroup
-		feature  34 :  SubgroupVertex
-		feature  35 :  SubgroupBarrier
-		feature  36 :  %!(BAD ENUM VALUE=7012452)
-	*/
 	
 	// ========= adapter properties =========
 	info, status := wgpu.AdapterGetInfo(adapter)

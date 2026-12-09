@@ -1,6 +1,6 @@
 package engine
 
-import "core:fmt"
+//import "core:fmt"
 import "vendor:wgpu"
 
 create_buffer :: proc(device: wgpu.Device, queue: wgpu.Queue) {
@@ -32,44 +32,49 @@ create_buffer :: proc(device: wgpu.Device, queue: wgpu.Queue) {
 	wgpu.QueueSubmit(queue, {command})
 	wgpu.CommandBufferRelease(command)
 
-	cont :: struct {
-		ready: bool,
-		buff:  wgpu.Buffer,
-	}
 	info: cont
 	info.buff = buffer_2
 	buffer_cb_info: wgpu.BufferMapCallbackInfo
 	buffer_cb_info.nextInChain = nil
 	buffer_cb_info.mode = .AllowProcessEvents
 	buffer_cb_info.userdata1 = &info
-	buffer_cb_info.callback = proc "c" (
-		status: wgpu.MapAsyncStatus,
-		message: wgpu.StringView,
-		userdata1: rawptr,
-		userdata2: rawptr,
-	) {
-		context = state.ctx
-		data := cast(^cont)userdata1
-		data.ready = true
-
-		if status != .Success {
-			return
-		}
-
-		buffer_data := wgpu.BufferGetConstMappedRange(data.buff, 0, 16)
-		defer wgpu.BufferUnmap(data.buff)
-
-		fmt.print("data in the buffer: {")
-		for i := 0; i < 16; i += 1 {
-			if i > 0 {fmt.print(", ")}
-			fmt.print(cast(int)buffer_data[i])
-		}
-		fmt.println("}")
-	}
+	buffer_cb_info.callback = buffer_cb_info_proc
 
 	wgpu.BufferMapAsync(buffer_2, {.Read}, 0, 16, buffer_cb_info)
 
 	for info.ready != true {
 		wgpu.DevicePoll(device, true)
 	}
+}
+
+cont :: struct {
+	ready: bool,
+	buff:  wgpu.Buffer,
+}
+
+buffer_cb_info_proc :: proc "c" (
+	status: wgpu.MapAsyncStatus,
+	message: wgpu.StringView,
+	userdata1: rawptr,
+	userdata2: rawptr,
+) {
+	//context = state.ctx
+	data := cast(^cont)userdata1
+	data.ready = true
+
+	if status != .Success {
+		return
+	}
+
+	buffer_data := wgpu.BufferGetConstMappedRange(data.buff, 0, 16)
+	defer wgpu.BufferUnmap(data.buff)
+
+	/*
+	fmt.print("data in the buffer: {")
+	for i := 0; i < 16; i += 1 {
+		if i > 0 {fmt.print(", ")}
+		fmt.print(cast(int)buffer_data[i])
+	}
+	fmt.println("}")
+	*/
 }
